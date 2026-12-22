@@ -40,6 +40,12 @@ python -m rtl_prove atpg examples/alu_opt.v --min-coverage 95
   - `bmc`: Unrolls sequential FFs across `0..depth` cycles with automatic reset gating, checks `--assert` or inline `// rtl-prove: assert <expr>`, and exports `.vcd` waveforms on failure.
   - `atpg`: Injects Stuck-At-0 / Stuck-At-1 faults on every net/port bit, solves fault-miters via SAT, classifies `DETECTED` vs `REDUNDANT`, and outputs minimal test vectors.
 
+## Scope & Limitations
+
+- **Supported Verilog subset**: Regex-based parser targeting single-module combinational and sequential RTL (`input`/`output`/`inout`, `wire`/`reg`/`logic`, `parameter`/`localparam`, `assign`, `always @(*)` / `always_comb`, `always @(posedge clk)` / `always_ff`, `if`/`else`, `case`/`casez`/`casex`).
+- **Not supported**: Multi-file module instantiation hierarchies (use `rtl-link` first for hierarchy checks), `generate` blocks, `inout` tri-state semantics, multi-clock domains, asynchronous resets inside sensitivity lists, and full SystemVerilog constructs/SVA properties beyond inline `// rtl-prove: assert <expr>`.
+- **Solver scale**: The pure-Python DPLL SAT solver (with Tseitin AIG structural hashing) is designed for small-to-medium RTL blocks, unit-level equivalence proofs, and lightweight CI checks—not full-chip industrial netlists or high-depth BMC runs. For large designs, cross-check with Yosys / SymbiYosys / Z3.
+
 ## Development
 
 Requires Python 3.10 or later; the implementation uses only the Python standard library.
